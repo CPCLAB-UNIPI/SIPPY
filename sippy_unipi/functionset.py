@@ -175,15 +175,17 @@ def compute_FIT(y, y_hat):
 
     # mean over time, per output
     y_mean = np.mean(y, axis=0)
+    y_centered = y - y_mean
+    y_variance = np.var(y_centered)
     
-    if np.var(y) < np.finfo(np.float64).eps:
+    if not np.isfinite(y_variance) or y_variance < np.finfo(np.float64).eps:
         warnings.warn(
             "Fit is not defined: y output signal is (almost) constant.",
             RuntimeWarning
         )
         return np.nan
 
-    FIT_perc = 100.0 * (1.0 - np.linalg.norm(y - y_hat) / np.linalg.norm(y - y_mean))
+    FIT_perc = 100.0 * (1.0 - np.linalg.norm(y - y_hat) / np.linalg.norm(y_centered))
 
     return FIT_perc
 
@@ -217,15 +219,17 @@ def compute_EV(y, y_hat):
 
     # mean over time, per output
     y_mean = np.mean(y, axis=0) 
+    y_centered = y - y_mean
+    y_variance = np.var(y_centered)
     
-    if np.var(y) < np.finfo(np.float64).eps:
+    if not np.isfinite(y_variance) or y_variance < np.finfo(np.float64).eps:
         warnings.warn(
             "Explained Variance is not defined: y output signal is (almost) constant.",
             RuntimeWarning
         )
         return np.nan
 
-    EV_perc = 100.0 * (1.0 - np.var(y - y_hat) / np.var(y - y_mean))
+    EV_perc = 100.0 * (1.0 - np.var(y - y_hat) / y_variance)
 
     return EV_perc
     
