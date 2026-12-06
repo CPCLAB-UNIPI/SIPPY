@@ -158,7 +158,7 @@ def compute_FIT(y, y_hat):
     Parameters
     ----------
     y : array_like
-        Measured output data, shape (N,) or (N, ny)
+        Measured output data, shape (N,) or (ny, N)
     y_hat : array_like
         Estimated output data, same shape as y
 
@@ -173,8 +173,8 @@ def compute_FIT(y, y_hat):
     if y.shape != y_hat.shape:
         raise ValueError("ERROR in compute_FIT: y and y_hat must have the same shape")
 
-    # mean over time, per output
-    y_mean = np.mean(y, axis=0)
+    # mean over time, per output (time is the last axis)
+    y_mean = np.mean(y, axis=-1, keepdims=True)
     y_centered = y - y_mean
     y_variance = np.var(y_centered)
     
@@ -199,7 +199,7 @@ def compute_EV(y, y_hat):
     Parameters
     ----------
     y : array_like
-        Measured output data, shape (N,) or (N, ny)
+        Measured output data, shape (N,) or (ny, N)
     y_hat : array_like
         Estimated output data, same shape as y
         
@@ -217,8 +217,8 @@ def compute_EV(y, y_hat):
     if y.shape != y_hat.shape:
         raise ValueError("ERROR in compute_EV: y and y_hat must have the same shape")
 
-    # mean over time, per output
-    y_mean = np.mean(y, axis=0) 
+    # mean over time, per output (time is the last axis)
+    y_mean = np.mean(y, axis=-1, keepdims=True)
     y_centered = y - y_mean
     y_variance = np.var(y_centered)
     
