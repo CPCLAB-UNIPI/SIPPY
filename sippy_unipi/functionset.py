@@ -158,7 +158,7 @@ def compute_FIT(y, y_hat):
     Parameters
     ----------
     y : array_like
-        Measured output data, shape (N,) or (N, ny)
+        Measured output data, shape (N,) or (ny, N)
     y_hat : array_like
         Estimated output data, same shape as y
 
@@ -173,17 +173,19 @@ def compute_FIT(y, y_hat):
     if y.shape != y_hat.shape:
         raise ValueError("ERROR in compute_FIT: y and y_hat must have the same shape")
 
-    # mean over time, per output
-    y_mean = np.mean(y, axis=0)
+    # mean over time, per output (time is the last axis)
+    y_mean = np.mean(y, axis=-1, keepdims=True)
+    y_centered = y - y_mean
+    y_variance = np.var(y_centered)
     
-    if np.var(y) < np.finfo(np.float64).eps:
+    if not np.isfinite(y_variance) or y_variance < np.finfo(np.float64).eps:
         warnings.warn(
             "Fit is not defined: y output signal is (almost) constant.",
             RuntimeWarning
         )
         return np.nan
 
-    FIT_perc = 100.0 * (1.0 - np.linalg.norm(y - y_hat) / np.linalg.norm(y - y_mean))
+    FIT_perc = 100.0 * (1.0 - np.linalg.norm(y - y_hat) / np.linalg.norm(y_centered))
 
     return FIT_perc
 
@@ -197,7 +199,7 @@ def compute_EV(y, y_hat):
     Parameters
     ----------
     y : array_like
-        Measured output data, shape (N,) or (N, ny)
+        Measured output data, shape (N,) or (ny, N)
     y_hat : array_like
         Estimated output data, same shape as y
         
@@ -215,17 +217,19 @@ def compute_EV(y, y_hat):
     if y.shape != y_hat.shape:
         raise ValueError("ERROR in compute_EV: y and y_hat must have the same shape")
 
-    # mean over time, per output
-    y_mean = np.mean(y, axis=0) 
+    # mean over time, per output (time is the last axis)
+    y_mean = np.mean(y, axis=-1, keepdims=True)
+    y_centered = y - y_mean
+    y_variance = np.var(y_centered)
     
-    if np.var(y) < np.finfo(np.float64).eps:
+    if not np.isfinite(y_variance) or y_variance < np.finfo(np.float64).eps:
         warnings.warn(
             "Explained Variance is not defined: y output signal is (almost) constant.",
             RuntimeWarning
         )
         return np.nan
 
-    EV_perc = 100.0 * (1.0 - np.var(y - y_hat) / np.var(y - y_mean))
+    EV_perc = 100.0 * (1.0 - np.var(y - y_hat) / y_variance)
 
     return EV_perc
     
